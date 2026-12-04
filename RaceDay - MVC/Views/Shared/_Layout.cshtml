@@ -1,0 +1,88 @@
+﻿@{
+    var session = Context.Session;
+    var isOrganiser = session.IsOrganiser();
+    var isParticipant = session.IsParticipant();
+    var title = ViewData["Title"] as string;
+    var hideHero = ViewData["HideHero"] is true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1A2E" />
+    <title>@(string.IsNullOrEmpty(title) ? "RaceDay" : title + " | RaceDay")</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/fonts/fonts.css" />
+    <link rel="stylesheet" href="~/css/raceday.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="rd-body @(isOrganiser ? "rd-role-organiser" : isParticipant ? "rd-role-participant" : "rd-role-guest")">
+    <a class="visually-hidden-focusable btn btn-lime m-2 position-absolute" href="#main">Skip to content</a>
+
+    <header>
+        @if (isOrganiser)
+        {
+            <partial name="_NavOrganiser" />
+        }
+        else if (isParticipant)
+        {
+            <partial name="_NavParticipant" />
+        }
+        else
+        {
+            <partial name="_NavGuest" />
+        }
+    </header>
+
+    @if (!hideHero && !string.IsNullOrEmpty(title))
+    {
+        <section class="rd-hero">
+            <div class="container">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3">
+                    <div>
+                        @if (ViewData["Eyebrow"] is string eyebrow)
+                        {
+                            <div class="rd-eyebrow">@eyebrow</div>
+                        }
+                        <h1>@title</h1>
+                        @if (ViewData["Subtitle"] is string subtitle)
+                        {
+                            <p class="lead">@subtitle</p>
+                        }
+                    </div>
+                    @if (IsSectionDefined("PageActions"))
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @await RenderSectionAsync("PageActions", required: false)
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+    else
+    {
+        @await RenderSectionAsync("Hero", required: false)
+    }
+
+    <main id="main" class="container rd-main @(hideHero ? "rd-main--flush" : "")">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="rd-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div><strong>RaceDay</strong> &middot; Find it. Enter it. Finish it.</div>
+            <div>&copy; @DateTime.Now.Year RaceDay Event Management</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

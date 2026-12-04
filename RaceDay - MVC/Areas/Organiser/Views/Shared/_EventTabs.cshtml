@@ -1,0 +1,21 @@
+﻿@model EventModel
+@{
+    var tab = ViewData["Tab"] as string ?? "";
+}
+<div class="rd-tabs mb-4" role="navigation" aria-label="Event sections">
+    <a class="@(tab == "Details" ? "active" : "")" asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">
+        <i class="bi bi-info-circle-fill me-1"></i>Overview
+    </a>
+    <a class="@(tab == "Edit" ? "active" : "")" asp-controller="Events" asp-action="Edit" asp-route-id="@Model.EventId">
+        <i class="bi bi-pencil-square me-1"></i>Edit
+    </a>
+    <a class="@(tab == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index" asp-route-id="@Model.EventId">
+        <i class="bi bi-tags-fill me-1"></i>Categories
+    </a>
+    <a class="@(tab == "Enrolments" ? "active" : "")" asp-controller="Enrolments" asp-action="Index" asp-route-id="@Model.EventId">
+        <i class="bi bi-people-fill me-1"></i>Enrolments
+    </a>
+    <a class="@(tab == "Results" ? "active" : "")" asp-controller="Results" asp-action="Index" asp-route-id="@Model.EventId">
+        <i class="bi bi-trophy-fill me-1"></i>Results
+    </a>
+</div>

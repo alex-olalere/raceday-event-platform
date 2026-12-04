@@ -1,0 +1,16 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+    ViewData["Eyebrow"] = "Unexpected error";
+    ViewData["Subtitle"] = "We hit a problem while loading this page. Your data is safe - please try again.";
+}
+
+<div class="rd-card">
+    <div class="rd-card-body rd-empty">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <h3>We tripped on the course</h3>
+        <p>Please go back and try again. If the problem continues, share this reference with support:</p>
+        <p><code>@Model.RequestId</code></p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to RaceDay</a>
+    </div>
+</div>

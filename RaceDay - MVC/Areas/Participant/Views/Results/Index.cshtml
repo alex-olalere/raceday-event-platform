@@ -1,0 +1,76 @@
+﻿@model MyResultsViewModel
+@{
+    ViewData["Title"] = "My results";
+    ViewData["Eyebrow"] = "Race history";
+    ViewData["Subtitle"] = "Your finish times and positions from every completed event.";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="rd-stat"><div class="rd-stat-value">@Model.RacesCompleted</div><div class="rd-stat-label">Races completed</div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="rd-stat rd-stat--lime">
+            <div class="rd-stat-value">@(Model.BestPosition.HasValue ? UiHelpers.Ordinal(Model.BestPosition.Value) : "-")</div>
+            <div class="rd-stat-label">Best finish</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="rd-stat rd-stat--navy"><div class="rd-stat-value">@UiHelpers.Distance(Model.TotalDistance)</div><div class="rd-stat-label">Distance raced</div></div>
+    </div>
+</div>
+
+<div class="rd-card">
+    <div class="rd-card-header"><h2>Race history</h2></div>
+    @if (Model.Results.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                 {
+                     Icon = "bi-trophy-fill",
+                     Title = "No results yet",
+                     Message = "Results appear here once an organiser publishes them after your event.",
+                     ActionText = "Find an event",
+                     ActionUrl = Url.Action("Index", "Events")
+                 })" />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rd-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Finish time</th>
+                        <th>Position</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Results)
+                    {
+                        <tr>
+                            <td data-label="Event">
+                                <span class="fw-semibold">@r.EventName</span>
+                                <div class="small text-muted"><i class="bi @UiHelpers.EventTypeIcon(r.EventType)"></i> @UiHelpers.Distance(r.Distance) @r.EventType</div>
+                            </td>
+                            <td data-label="Date" class="text-nowrap">@UiHelpers.LongDate(r.EventDate)</td>
+                            <td data-label="Category">@r.CategoryName</td>
+                            <td data-label="Finish time"><span class="rd-display fs-5"><i class="bi bi-stopwatch text-muted me-1"></i>@r.FinishingTime</span></td>
+                            <td data-label="Position" class="text-nowrap">
+                                <span class="rd-position @(r.Position <= 3 ? "rd-podium-" + r.Position : "")">
+                                    @if (r.Position <= 3)
+                                    {
+                                        <i class="bi bi-award-fill"></i>
+                                    }
+                                    @UiHelpers.Ordinal(r.Position)
+                                </span>
+                                <span class="text-muted">out of @r.TotalFinishers finishers</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,30 @@
+﻿<nav class="navbar navbar-expand-lg rd-nav py-2" aria-label="Organiser navigation">
+    <div class="container">
+        <partial name="_Brand" />
+        <span class="rd-role-chip rd-role-chip--organiser d-none d-sm-inline">Organiser HQ</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#rdNav"
+                aria-controls="rdNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="rdNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Organizer", "Dashboard")" asp-area="Organiser" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Organizer", "Events", "Categories", "Enrolments", "Results")" asp-area="Organiser" asp-controller="Events" asp-action="Index">
+                        <i class="bi bi-calendar-event me-1"></i>My events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Organizer", "Locations")" asp-area="Organiser" asp-controller="Locations" asp-action="Index">
+                        <i class="bi bi-geo-alt-fill me-1"></i>Locations
+                    </a>
+                </li>
+                <partial name="_UserMenu" />
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,23 @@
+﻿@using RaceDay.Mvc.ViewModels
+@model EventFormViewModel
+@{
+    ViewData["Title"] = "Create event";
+    ViewData["Eyebrow"] = "Events management";
+    ViewData["Subtitle"] = "Set the details, choose a venue and upload a banner.";
+}
+
+<div class="rd-card">
+    <div class="rd-card-body p-4">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate data-once>
+            <partial name="_EventForm" model="Model" />
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a class="btn btn-outline-light-subtle" asp-action="Index">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-flag-fill me-1"></i> Create event</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

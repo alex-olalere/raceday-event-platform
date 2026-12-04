@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="RaceDay - MS - UnitTests/RaceDay - MS - UnitTests.csproj" Id="6f4e7abd-2119-41e2-917d-7fe6bead14e3" />
+  <Project Path="RaceDay - MS/RaceDay - MS.csproj" />
+  <Project Path="RaceDay - MVC/RaceDay - MVC.csproj" Id="76922817-5130-4fb0-a475-55c582e3c713" />
+</Solution>

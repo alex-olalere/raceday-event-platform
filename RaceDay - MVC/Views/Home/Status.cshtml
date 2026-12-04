@@ -1,0 +1,18 @@
+﻿@model ErrorViewModel
+@{
+    var notFound = Model.StatusCode == 404;
+    ViewData["Title"] = notFound ? "Page not found" : "Something went wrong";
+    ViewData["Eyebrow"] = $"Error {Model.StatusCode}";
+    ViewData["Subtitle"] = notFound
+        ? "This page took a wrong turn. It may have moved or never existed."
+        : "We couldn't complete that request.";
+}
+
+<div class="rd-card">
+    <div class="rd-card-body rd-empty">
+        <i class="bi @(notFound ? "bi-signpost-split-fill" : "bi-exclamation-triangle-fill")" aria-hidden="true"></i>
+        <h3>@(notFound ? "Off the route" : "Request failed")</h3>
+        <p>Use the menu above or head back to the start line.</p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to RaceDay</a>
+    </div>
+</div>

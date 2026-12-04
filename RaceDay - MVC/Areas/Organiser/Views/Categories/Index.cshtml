@@ -1,0 +1,125 @@
+﻿@using RaceDay.Mvc.ViewModels
+@using RaceDay.Mvc.Models.Api
+@model CategoriesPageViewModel
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["Eyebrow"] = Model.Event.Name;
+    ViewData["Subtitle"] = "Add age or distance categories that participants choose from when they enter.";
+    ViewData["Tab"] = "Categories";
+}
+
+<partial name="_EventTabs" model="Model.Event" />
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="rd-card">
+            <div class="rd-card-header"><h2>Add a category</h2></div>
+            <div class="rd-card-body">
+                @if (Model.CurrentType != null)
+                {
+                    <div class="alert alert-info rd-alert small">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        This event uses <strong>@Model.CurrentType</strong> categories. An event can't mix Age and Distance categories.
+                    </div>
+                }
+                <form asp-action="Create" method="post" novalidate data-once>
+                    <input type="hidden" asp-for="NewCategory.EventId" />
+                    <div class="mb-3">
+                        <label asp-for="NewCategory.CategoryType" class="form-label"></label>
+                        <div class="row g-2">
+                            @foreach (var type in RaceDayValues.CategoryTypes)
+                            {
+                                <div class="col-6 rd-choice">
+                                    <input type="radio" asp-for="NewCategory.CategoryType" id="type-@type" value="@type" />
+                                    <label for="type-@type">
+                                        <span class="rd-choice-title"><i class="bi @(type == "Age" ? "bi-person-badge" : "bi-signpost-split-fill") me-1"></i>@type</span>
+                                        <span class="d-block small text-muted">@(type == "Age" ? "e.g. Under 20, 20-39, 40+" : "e.g. 5km, 10km, 21.1km")</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="NewCategory.CategoryName" class="form-label"></label>
+                        <input asp-for="NewCategory.CategoryName" class="form-control" placeholder="e.g. 10km or 40-49" />
+                        <span asp-validation-for="NewCategory.CategoryName" class="field-validation-error"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i> Add category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="rd-card">
+            <div class="rd-card-header">
+                <h2>Event categories</h2>
+                <span class="rd-chip">@Model.Categories.Count total</span>
+            </div>
+            @if (Model.Categories.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                         {
+                             Icon = "bi-tags-fill",
+                             Title = "No categories yet",
+                             Message = "Participants can enter once at least one category exists."
+                         })" />
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <li class="list-group-item px-3 py-3">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <div>
+                                    <span class="fw-semibold fs-5 rd-display text-uppercase">@category.CategoryName</span>
+                                    <span class="rd-chip ms-2">@category.CategoryType</span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-light-subtle" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#edit-@category.CategoryId" aria-expanded="false" aria-controls="edit-@category.CategoryId">
+                                        <i class="bi bi-pencil-square"></i> Rename
+                                    </button>
+                                    <form asp-action="Delete" method="post"
+                                          onsubmit="return confirm('Remove this category? Categories with entries cannot be removed.');">
+                                        <input type="hidden" name="id" value="@category.CategoryId" />
+                                        <input type="hidden" name="eventId" value="@Model.Event.EventId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="collapse mt-3" id="edit-@category.CategoryId">
+                                <form asp-action="Update" method="post" class="row g-2 align-items-end">
+                                    <input type="hidden" name="CategoryId" value="@category.CategoryId" />
+                                    <input type="hidden" name="EventId" value="@Model.Event.EventId" />
+                                    <div class="col-sm-4">
+                                        <label class="form-label small" for="type-edit-@category.CategoryId">Type</label>
+                                        <select class="form-select form-select-sm" id="type-edit-@category.CategoryId" name="CategoryType">
+                                            @foreach (var type in RaceDayValues.CategoryTypes)
+                                            {
+                                                <option value="@type" selected="@(type == category.CategoryType)">@type</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label small" for="name-edit-@category.CategoryId">Name</label>
+                                        <input class="form-control form-control-sm" id="name-edit-@category.CategoryId" name="CategoryName"
+                                               value="@category.CategoryName" required maxlength="50" />
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <button type="submit" class="btn btn-sm btn-dark w-100">Save</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

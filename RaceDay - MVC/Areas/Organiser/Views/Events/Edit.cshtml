@@ -1,0 +1,34 @@
+﻿@using RaceDay.Mvc.ViewModels
+@using RaceDay.Mvc.Models.Api
+@model EventFormViewModel
+@{
+    ViewData["Title"] = "Edit event";
+    ViewData["Eyebrow"] = "Events management";
+    ViewData["Subtitle"] = Model.Name;
+    ViewData["Tab"] = "Edit";
+}
+
+<partial name="_EventTabs" model="@(new EventModel { EventId = Model.EventId ?? 0 })" />
+
+<div class="rd-card">
+    <div class="rd-card-body p-4">
+        <form asp-action="Edit" asp-route-id="@Model.EventId" method="post" enctype="multipart/form-data" novalidate data-once>
+            <partial name="_EventForm" model="Model" />
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+                <button type="submit" form="deleteEventForm" class="btn btn-outline-danger">
+                    <i class="bi bi-trash3 me-1"></i> Delete event
+                </button>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-light-subtle" asp-action="Details" asp-route-id="@Model.EventId">Cancel</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle-fill me-1"></i> Save changes</button>
+                </div>
+            </div>
+        </form>
+        <form id="deleteEventForm" asp-action="Delete" asp-route-id="@Model.EventId" method="post"
+              onsubmit="return confirm('Delete this event and all of its entries and results? This cannot be undone.');"></form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,115 @@
+﻿@using RaceDay.Mvc.Helpers
+@using RaceDay.Mvc.ViewModels
+@model EnrolmentsPageViewModel
+@{
+    ViewData["Title"] = "Enrolments";
+    ViewData["Eyebrow"] = Model.Event.Name;
+    ViewData["Subtitle"] = $"Everyone entered for {UiHelpers.LongDate(Model.Event.EventDate)}, with their category and enrolment status.";
+    ViewData["Tab"] = "Enrolments";
+    var filtered = Model.Filtered.ToList();
+}
+
+<partial name="_EventTabs" model="Model.Event" />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat"><div class="rd-stat-value">@Model.Enrolments.Count</div><div class="rd-stat-label">Total entries</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--lime"><div class="rd-stat-value">@Model.CountByStatus("Registered")</div><div class="rd-stat-label">Registered</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--blue"><div class="rd-stat-value">@Model.CountByStatus("Completed")</div><div class="rd-stat-label">Completed</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--navy"><div class="rd-stat-value">@Model.CountByStatus("Cancelled")</div><div class="rd-stat-label">Cancelled</div></div>
+    </div>
+</div>
+
+<div class="rd-card">
+    <div class="rd-card-header flex-wrap">
+        <h2>Participants</h2>
+        <form method="get" asp-action="Index" asp-route-id="@Model.Event.EventId" class="d-flex gap-2 align-items-center">
+            <label for="category" class="small text-muted text-nowrap">Category</label>
+            <select id="category" name="category" class="form-select form-select-sm" style="min-width: 12rem;" onchange="this.form.submit()">
+                <option value="">All categories</option>
+                @foreach (var name in Model.CategoryNames)
+                {
+                    <option value="@name" selected="@(name == Model.CategoryFilter)">@name</option>
+                }
+            </select>
+            <noscript><button class="btn btn-sm btn-dark" type="submit">Filter</button></noscript>
+        </form>
+    </div>
+
+    @if (filtered.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                 {
+                     Icon = "bi-people-fill",
+                     Title = "No entries yet",
+                     Message = "When participants enter this event they'll appear here."
+                 })" />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rd-table">
+                <thead>
+                    <tr>
+                        <th>Participant</th>
+                        <th>Category</th>
+                        <th>Entered on</th>
+                        <th>Status</th>
+                        <th class="text-end">Change status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in filtered)
+                    {
+                        <tr>
+                            <td data-label="Participant">
+                                <span class="fw-semibold">@e.ParticipantName</span>
+                                <div class="small text-muted">@e.ParticipantEmail</div>
+                            </td>
+                            <td data-label="Category"><span class="rd-chip"><i class="bi bi-tags-fill"></i> @e.CategoryName</span></td>
+                            <td data-label="Entered on" class="text-nowrap">@UiHelpers.ShortDate(e.EnrollmentDate)</td>
+                            <td data-label="Status"><partial name="_StatusBadge" model="e.Status" /></td>
+                            <td class="text-end">
+                                @if (e.Status == "Completed")
+                                {
+                                    <span class="small text-muted">Result captured</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline-flex gap-2">
+                                        <input type="hidden" name="enrolmentId" value="@e.EnrollmentId" />
+                                        <input type="hidden" name="eventId" value="@Model.Event.EventId" />
+                                        @if (e.Status == "Registered")
+                                        {
+                                            <input type="hidden" name="status" value="Cancelled" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Cancel this entry?');">
+                                                <i class="bi bi-x-circle-fill"></i> Cancel entry
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <input type="hidden" name="status" value="Registered" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-check-circle-fill"></i> Reinstate
+                                            </button>
+                                        }
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top">
+            <partial name="_StatusLegend" />
+        </div>
+    }
+</div>

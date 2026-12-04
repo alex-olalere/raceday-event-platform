@@ -1,0 +1,85 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create your account";
+    ViewData["Eyebrow"] = "Join RaceDay";
+    ViewData["Subtitle"] = "Sign up as a participant to enter events, or as an organiser to host them.";
+}
+
+<div class="rd-card rd-auth-card rd-auth-card--wide">
+    <div class="rd-card-body p-4">
+        <form asp-action="Register" method="post" enctype="multipart/form-data" novalidate data-once>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rd-alert" role="alert"></div>
+
+            <div class="rd-form-section-title mt-0">I'm joining as</div>
+            <div class="row g-3 mb-1">
+                <div class="col-sm-6 rd-choice">
+                    <input type="radio" asp-for="Role" id="role-participant" value="@RaceDayValues.Roles.Participant" />
+                    <label for="role-participant">
+                        <span class="rd-choice-title"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Participant</span>
+                        <span class="d-block text-muted small">Find events, enter categories and track my results.</span>
+                    </label>
+                </div>
+                <div class="col-sm-6 rd-choice">
+                    <input type="radio" asp-for="Role" id="role-organiser" value="@RaceDayValues.Roles.Organiser" />
+                    <label for="role-organiser">
+                        <span class="rd-choice-title"><i class="bi bi-flag-fill text-danger me-1"></i>Organiser</span>
+                        <span class="d-block text-muted small">Create events, manage entries and publish results.</span>
+                    </label>
+                </div>
+            </div>
+            <span asp-validation-for="Role" class="field-validation-error"></span>
+
+            <div class="rd-form-section-title">Your details</div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DateOfBirth" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CellNumber" class="form-label"></label> <span class="text-muted small">(optional)</span>
+                    <input asp-for="CellNumber" class="form-control" type="tel" autocomplete="tel" placeholder="e.g. 082 123 4567" />
+                    <span asp-validation-for="CellNumber" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <div class="form-text">At least 8 characters with a letter and a number.</div>
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="ProfilePic" class="form-label"></label> <span class="text-muted small">(optional - JPG, PNG, WEBP or GIF up to 5 MB)</span>
+                    <input asp-for="ProfilePic" class="form-control" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                    <span asp-validation-for="ProfilePic" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                <i class="bi bi-person-plus-fill me-1"></i> Create account
+            </button>
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0">
+            Already registered? <a asp-action="Login" class="fw-semibold">Log in</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

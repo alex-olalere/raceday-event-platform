@@ -1,0 +1,45 @@
+﻿@model (EventModel Event, string? MyStatus)
+@{
+    var ev = Model.Event;
+    var banner = UiHelpers.ImageUrl(ev.ImageUrl);
+}
+<article class="rd-event-card">
+    <div class="rd-event-banner">
+        @if (banner != null)
+        {
+            <img src="@banner" alt="@ev.Name banner" loading="lazy" data-fallback="/img/banner-placeholder.svg" />
+        }
+        <span class="rd-bib">#@ev.EventId.ToString("000")</span>
+        <div class="rd-date-block">
+            <div class="rd-date-month">@UiHelpers.Month(ev.EventDate)</div>
+            <div class="rd-date-day">@UiHelpers.Day(ev.EventDate)</div>
+        </div>
+    </div>
+    <div class="rd-event-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3>@ev.Name</h3>
+            <span class="rd-chip"><i class="bi @UiHelpers.EventTypeIcon(ev.EventType)"></i> @ev.EventType</span>
+        </div>
+        <div class="rd-meta">
+            <span><i class="bi bi-geo-alt-fill"></i> @ev.LocationName@(string.IsNullOrEmpty(ev.Province) ? "" : ", " + ev.Province)</span>
+        </div>
+        <div class="rd-meta">
+            <span><i class="bi bi-calendar-event"></i> @UiHelpers.LongDate(ev.EventDate) &middot; @UiHelpers.Time(ev.EventDate)</span>
+            <span><i class="bi bi-signpost-split-fill"></i> @UiHelpers.Distance(ev.Distance)</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between gap-2 mt-auto pt-2">
+            @if (Model.MyStatus != null)
+            {
+                <partial name="_StatusBadge" model="Model.MyStatus" />
+                <a class="btn btn-sm btn-outline-light-subtle" asp-area="Participant" asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId">View event</a>
+            }
+            else
+            {
+                <span class="small text-muted">by @ev.OrganiserName</span>
+                <a class="btn btn-sm btn-primary" asp-area="Participant" asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId">
+                    View &amp; enter <i class="bi bi-arrow-right-short"></i>
+                </a>
+            }
+        </div>
+    </div>
+</article>

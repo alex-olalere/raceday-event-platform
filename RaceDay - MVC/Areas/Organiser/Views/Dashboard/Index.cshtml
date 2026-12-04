@@ -1,0 +1,152 @@
+﻿@model OrganiserDashboardViewModel
+@{
+    ViewData["Title"] = "Organiser dashboard";
+    ViewData["Eyebrow"] = "Organiser HQ";
+    ViewData["Subtitle"] = $"Welcome back, {Model.OrganiserName}. Here's how your events are shaping up.";
+    var next = Model.UpcomingEvents.FirstOrDefault();
+}
+
+@section PageActions {
+    <a class="btn btn-primary" asp-controller="Events" asp-action="Create"><i class="bi bi-plus-lg me-1"></i> New event</a>
+    <a class="btn btn-lime" asp-controller="Locations" asp-action="Index"><i class="bi bi-geo-alt-fill me-1"></i> Locations</a>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat">
+            <div class="rd-stat-value">@Model.TotalEvents</div>
+            <div class="rd-stat-label">Events created</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--lime">
+            <div class="rd-stat-value">@Model.UpcomingCount</div>
+            <div class="rd-stat-label">Upcoming events</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--navy">
+            <div class="rd-stat-value">@Model.TotalEnrolments</div>
+            <div class="rd-stat-label">Total enrolments</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="rd-stat rd-stat--blue">
+            <div class="rd-stat-value">@Model.TotalResults</div>
+            <div class="rd-stat-label">Results published</div>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalEvents == 0)
+{
+    <div class="rd-card">
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+        {
+            Icon = "bi-calendar-event",
+            Title = "No events yet",
+            Message = "Create your first event to start taking entries.",
+            ActionText = "Create an event",
+            ActionUrl = Url.Action("Create", "Events")
+        })" />
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="rd-card h-100">
+                <div class="rd-card-header"><h2>Next up</h2></div>
+                <div class="rd-card-body">
+                    @if (next == null)
+                    {
+                        <p class="text-muted mb-0">No upcoming events. Time to plan the next one!</p>
+                    }
+                    else
+                    {
+                        <div class="rd-eyebrow">@UiHelpers.LongDate(next.EventDate) &middot; @UiHelpers.Time(next.EventDate)</div>
+                        <h3 class="h2 text-uppercase fst-italic">@next.Name</h3>
+                        <div class="rd-meta mb-3">
+                            <span><i class="bi bi-geo-alt-fill"></i> @next.LocationName</span>
+                            <span><i class="bi @UiHelpers.EventTypeIcon(next.EventType)"></i> @UiHelpers.Distance(next.Distance) @next.EventType</span>
+                        </div>
+                        <p class="mb-3"><strong class="fs-4 rd-display">@next.RegisteredCount</strong> @(next.RegisteredCount == 1 ? "participant" : "participants") registered</p>
+                        <a class="btn btn-dark btn-sm" asp-controller="Enrolments" asp-action="Index" asp-route-id="@next.EventId">View entries</a>
+                    }
+
+                    @if (Model.UpcomingEvents.Skip(1).Any())
+                    {
+                        <hr />
+                        <div class="rd-form-section-title mt-0">Coming up</div>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var ev in Model.UpcomingEvents.Skip(1).Take(4))
+                            {
+                                <li class="d-flex justify-content-between py-1">
+                                    <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId">@ev.Name</a>
+                                    <span class="text-muted small">@UiHelpers.ShortDate(ev.EventDate)</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="rd-card">
+                <div class="rd-card-header">
+                    <h2>All my events</h2>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Index">Manage events</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table rd-table">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th class="text-center">Enrolments</th>
+                                <th class="text-center">Categories</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ev in Model.UpcomingEvents.Concat(Model.PastEvents))
+                            {
+                                <tr>
+                                    <td data-label="Event">
+                                        <a class="fw-semibold" asp-controller="Events" asp-action="Details" asp-route-id="@ev.EventId">@ev.Name</a>
+                                        <div class="small text-muted">@ev.LocationName &middot; @UiHelpers.Distance(ev.Distance) @ev.EventType</div>
+                                    </td>
+                                    <td data-label="Date" class="text-nowrap">@UiHelpers.ShortDate(ev.EventDate)</td>
+                                    <td data-label="Enrolments" class="text-center">
+                                        <span class="rd-display fs-5">@ev.TotalEnrolments</span>
+                                        @if (ev.CancelledCount > 0)
+                                        {
+                                            <div class="small text-muted">@ev.CancelledCount cancelled</div>
+                                        }
+                                    </td>
+                                    <td data-label="Categories" class="text-center">@ev.CategoryCount</td>
+                                    <td data-label="Status">
+                                        @if (ev.IsUpcoming)
+                                        {
+                                            <span class="rd-chip rd-chip--upcoming"><i class="bi bi-calendar-event"></i> Upcoming</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rd-chip rd-chip--done"><i class="bi bi-flag-fill"></i> Finished &middot; @ev.ResultsCaptured @(ev.ResultsCaptured == 1 ? "result" : "results")</span>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-sm btn-outline-light-subtle" asp-controller="Enrolments" asp-action="Index" asp-route-id="@ev.EventId" title="Enrolments"><i class="bi bi-people-fill"></i></a>
+                                        <a class="btn btn-sm btn-outline-light-subtle" asp-controller="Results" asp-action="Index" asp-route-id="@ev.EventId" title="Results"><i class="bi bi-trophy-fill"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

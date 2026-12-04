@@ -1,0 +1,92 @@
+﻿@using RaceDay.Mvc.ViewModels
+@using RaceDay.Mvc.Models.Api
+@model LocationsPageViewModel
+@{
+    ViewData["Title"] = "Locations";
+    ViewData["Eyebrow"] = "Venues";
+    ViewData["Subtitle"] = "Add the venues where your events start. Each event is hosted at one location.";
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="rd-card">
+            <div class="rd-card-header"><h2>Add a location</h2></div>
+            <div class="rd-card-body">
+                <form asp-action="Create" method="post" novalidate data-once>
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rd-alert" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewLocation.LocationName" class="form-label"></label>
+                        <input asp-for="NewLocation.LocationName" class="form-control" placeholder="e.g. Zoo Lake Park" />
+                        <span asp-validation-for="NewLocation.LocationName" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewLocation.Address" class="form-label"></label>
+                        <input asp-for="NewLocation.Address" class="form-control" placeholder="Street, suburb, city" />
+                        <span asp-validation-for="NewLocation.Address" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewLocation.Province" class="form-label"></label>
+                        <select asp-for="NewLocation.Province" class="form-select"
+                                asp-items="@(new SelectList(RaceDayValues.Provinces))">
+                            <option value="">Choose a province...</option>
+                        </select>
+                        <span asp-validation-for="NewLocation.Province" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="NewLocation.Coordinates" class="form-label"></label> <span class="text-muted small">Required</span>
+                        <input asp-for="NewLocation.Coordinates" class="form-control" placeholder="-26.1580,28.0322" />
+                        <span asp-validation-for="NewLocation.Coordinates" class="field-validation-error"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i> Add location</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="rd-card">
+            <div class="rd-card-header">
+                <h2>All locations</h2>
+                <span class="rd-chip">@Model.Locations.Count venues</span>
+            </div>
+            @if (Model.Locations.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                         {
+                             Icon = "bi-geo-alt-fill",
+                             Title = "No locations yet",
+                             Message = "Add your first venue using the form."
+                         })" />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table rd-table">
+                        <thead>
+                            <tr><th>Venue</th><th>Province</th><th>Coordinates</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var location in Model.Locations)
+                            {
+                                <tr>
+                                    <td data-label="Venue">
+                                        <span class="fw-semibold">@location.LocationName</span>
+                                        <div class="small text-muted">@location.Address</div>
+                                    </td>
+                                    <td data-label="Province">@location.Province</td>
+                                    <td data-label="Coordinates" class="small text-muted">@(location.Coordinates ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

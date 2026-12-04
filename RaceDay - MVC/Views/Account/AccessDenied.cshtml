@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Access denied";
+    ViewData["Eyebrow"] = "Restricted area";
+    ViewData["Subtitle"] = "This page belongs to a different type of account.";
+}
+
+<div class="rd-card">
+    <div class="rd-card-body rd-empty">
+        <i class="bi bi-shield-lock" aria-hidden="true"></i>
+        <h3>Wrong start pen</h3>
+        <p>Your account doesn't have access to that page. Head back to your own home page.</p>
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Go to my home page</a>
+    </div>
+</div>

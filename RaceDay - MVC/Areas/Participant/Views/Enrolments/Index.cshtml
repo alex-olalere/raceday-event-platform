@@ -1,0 +1,70 @@
+﻿@model MyEnrolmentsViewModel
+@{
+    ViewData["Title"] = "My entries";
+    ViewData["Eyebrow"] = "Athlete zone";
+    ViewData["Subtitle"] = "Every event you've entered and the status of each entry.";
+}
+
+@section PageActions {
+    <a class="btn btn-primary" asp-controller="Events" asp-action="Index"><i class="bi bi-search me-1"></i> Find more events</a>
+}
+
+@if (Model.Total == 0)
+{
+    <div class="rd-card">
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                 {
+                     Icon = "bi-ticket-perforated-fill",
+                     Title = "No entries yet",
+                     Message = "Find an event you like and pick a category to enter.",
+                     ActionText = "Browse events",
+                     ActionUrl = Url.Action("Index", "Events")
+                 })" />
+    </div>
+}
+else
+{
+    <div class="mb-3"><partial name="_StatusLegend" /></div>
+
+    @foreach (var group in new[] { ("Upcoming", Model.Upcoming), ("Past events", Model.Past) })
+    {
+        if (group.Item2.Count == 0)
+        {
+            continue;
+        }
+
+        <div class="rd-card mb-4">
+            <div class="rd-card-header">
+                <h2>@group.Item1</h2>
+                <span class="rd-chip">@group.Item2.Count</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table rd-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Event date</th>
+                            <th>Category</th>
+                            <th>Entered on</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in group.Item2)
+                        {
+                            <tr>
+                                <td data-label="Event">
+                                    <a class="fw-semibold" asp-controller="Events" asp-action="Details" asp-route-id="@e.EventId">@e.EventName</a>
+                                </td>
+                                <td data-label="Event date" class="text-nowrap">@UiHelpers.LongDate(e.EventDate)</td>
+                                <td data-label="Category"><span class="rd-chip"><i class="bi bi-tags-fill"></i> @e.CategoryName</span></td>
+                                <td data-label="Entered on" class="text-nowrap">@UiHelpers.ShortDate(e.EnrollmentDate)</td>
+                                <td data-label="Status"><partial name="_StatusBadge" model="e.Status" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

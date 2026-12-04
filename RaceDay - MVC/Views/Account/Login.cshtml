@@ -1,0 +1,39 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+    ViewData["Eyebrow"] = "Welcome back";
+    ViewData["Subtitle"] = "Log in to manage your events or enter your next race.";
+}
+
+<div class="rd-card rd-auth-card">
+    <div class="rd-card-body p-4">
+        <form asp-action="Login" method="post" novalidate data-once>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rd-alert" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" autofocus />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Log in
+            </button>
+        </form>
+
+        <p class="text-center text-muted mt-4 mb-0">
+            New to RaceDay? <a asp-action="Register" class="fw-semibold">Create an account</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

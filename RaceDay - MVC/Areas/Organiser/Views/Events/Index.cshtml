@@ -1,0 +1,80 @@
+﻿@using RaceDay.Mvc.Helpers
+@using RaceDay.Mvc.ViewModels
+@using RaceDay.Mvc.Models.Api
+@model List<OrganiserEventSummary>
+@{
+    ViewData["Title"] = "My events";
+    ViewData["Eyebrow"] = "Events management";
+    ViewData["Subtitle"] = "Create, edit and delete your events, then manage categories, entries and results.";
+}
+
+@section PageActions {
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i> Create event</a>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="rd-card">
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                 {
+                     Icon = "bi-calendar-event",
+                     Title = "Your start line is empty",
+                     Message = "You haven't created any events yet.",
+                     ActionText = "Create your first event",
+                     ActionUrl = Url.Action("Create")
+                 })" />
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var ev in Model)
+        {
+            var banner = UiHelpers.ImageUrl(ev.ImageUrl);
+            <div class="col-md-6 col-xl-4">
+                <article class="rd-event-card">
+                    <div class="rd-event-banner">
+                        @if (banner != null)
+                        {
+                            <img src="@banner" alt="@ev.Name banner" loading="lazy" data-fallback="/img/banner-placeholder.svg" />
+                        }
+                        <span class="rd-bib">#@ev.EventId.ToString("000")</span>
+                        <div class="rd-date-block">
+                            <div class="rd-date-month">@UiHelpers.Month(ev.EventDate)</div>
+                            <div class="rd-date-day">@UiHelpers.Day(ev.EventDate)</div>
+                        </div>
+                    </div>
+                    <div class="rd-event-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h3>@ev.Name</h3>
+                            @if (ev.IsUpcoming)
+                            {
+                                <span class="rd-chip rd-chip--upcoming">Upcoming</span>
+                            }
+                            else
+                            {
+                                <span class="rd-chip rd-chip--done">Finished</span>
+                            }
+                        </div>
+                        <div class="rd-meta">
+                            <span><i class="bi bi-geo-alt-fill"></i> @ev.LocationName</span>
+                            <span><i class="bi @UiHelpers.EventTypeIcon(ev.EventType)"></i> @UiHelpers.Distance(ev.Distance) @ev.EventType</span>
+                        </div>
+                        <div class="rd-meta">
+                            <span><i class="bi bi-people-fill"></i> @ev.TotalEnrolments @(ev.TotalEnrolments == 1 ? "enrolment" : "enrolments")</span>
+                            <span><i class="bi bi-tags-fill"></i> @ev.CategoryCount @(ev.CategoryCount == 1 ? "category" : "categories")</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-auto pt-2">
+                            <a class="btn btn-sm btn-dark" asp-action="Details" asp-route-id="@ev.EventId">Manage</a>
+                            <a class="btn btn-sm btn-outline-light-subtle" asp-action="Edit" asp-route-id="@ev.EventId"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <form asp-action="Delete" asp-route-id="@ev.EventId" method="post" class="ms-auto"
+                                  onsubmit="return confirm('Delete @ev.Name.Replace("'", "") and all of its entries and results? This cannot be undone.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,126 @@
+﻿@using RaceDay.Mvc.Helpers
+@using RaceDay.Mvc.ViewModels
+@model ResultsEntryViewModel
+@{
+    ViewData["Title"] = "Results";
+    ViewData["Eyebrow"] = Model.Event.Name;
+    ViewData["Subtitle"] = "Capture finish times and positions, then publish them to participants.";
+    ViewData["Tab"] = "Results";
+    var locked = !Model.Event.HasConcluded;
+}
+
+<partial name="_EventTabs" model="Model.Event" />
+
+@if (locked)
+{
+    <div class="alert alert-warning rd-alert">
+        <i class="bi bi-hourglass-split me-1"></i>
+        Results open once the event has taken place on <strong>@UiHelpers.LongDate(Model.Event.EventDate) at @UiHelpers.Time(Model.Event.EventDate)</strong>.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="rd-card">
+            <div class="rd-card-header">
+                <h2>Results entry</h2>
+                <span class="rd-chip">@Model.Rows.Count @(Model.Rows.Count == 1 ? "entry" : "entries") to capture</span>
+            </div>
+            @if (Model.Rows.Count == 0)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                         {
+                             Icon = "bi-people-fill",
+                             Title = "No active entries",
+                             Message = "There are no registered participants for this event."
+                         })" />
+            }
+            else
+            {
+                <form asp-action="Save" method="post" novalidate data-once>
+                    <input type="hidden" asp-for="EventId" />
+                    <div class="px-3 pt-3">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rd-alert" role="alert"></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table rd-table">
+                            <thead>
+                                <tr>
+                                    <th>Participant</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th style="width: 10rem;">Finish time</th>
+                                    <th style="width: 8rem;">Position</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Rows.Count; i++)
+                                {
+                                    <tr>
+                                        <td data-label="Participant">
+                                            <input type="hidden" asp-for="Rows[i].EnrollmentId" />
+                                            <input type="hidden" asp-for="Rows[i].ParticipantName" />
+                                            <input type="hidden" asp-for="Rows[i].CategoryName" />
+                                            <input type="hidden" asp-for="Rows[i].Status" />
+                                            <input type="hidden" asp-for="Rows[i].SavedFinishingTime" />
+                                            <input type="hidden" asp-for="Rows[i].SavedPosition" />
+                                            <span class="fw-semibold">@Model.Rows[i].ParticipantName</span>
+                                        </td>
+                                        <td data-label="Category">@Model.Rows[i].CategoryName</td>
+                                        <td data-label="Status"><partial name="_StatusBadge" model="Model.Rows[i].Status" /></td>
+                                        <td data-label="Finish time">
+                                            <input asp-for="Rows[i].FinishingTime" class="form-control form-control-sm" placeholder="hh:mm:ss"
+                                                   inputmode="numeric" disabled="@locked" aria-label="Finish time for @Model.Rows[i].ParticipantName" />
+                                            <span asp-validation-for="Rows[i].FinishingTime" class="field-validation-error"></span>
+                                        </td>
+                                        <td data-label="Position">
+                                            <input asp-for="Rows[i].Position" class="form-control form-control-sm" type="number" min="1" placeholder="#"
+                                                   disabled="@locked" aria-label="Position for @Model.Rows[i].ParticipantName" />
+                                            <span asp-validation-for="Rows[i].Position" class="field-validation-error"></span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 border-top">
+                        <span class="small text-muted">Leave a row blank to skip it. Saving a result marks the entry as Completed.</span>
+                        <button type="submit" class="btn btn-primary" disabled="@locked">
+                            <i class="bi bi-trophy-fill me-1"></i> Publish results
+                        </button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="rd-card">
+            <div class="rd-card-header"><h3>Published leaderboard</h3></div>
+            @if (Model.PublishedResults.Count == 0)
+            {
+                <div class="rd-card-body text-muted">No results published yet.</div>
+            }
+            else
+            {
+                <ol class="list-group list-group-flush">
+                    @foreach (var r in Model.PublishedResults)
+                    {
+                        <li class="list-group-item d-flex align-items-center gap-3">
+                            <span class="rd-position @(r.Position <= 3 ? "rd-podium-" + r.Position : "")" style="min-width: 3.2rem;">@UiHelpers.Ordinal(r.Position)</span>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@r.ParticipantName</div>
+                                <div class="small text-muted">@r.CategoryName</div>
+                            </div>
+                            <span class="rd-display fs-5">@r.FinishingTime</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,35 @@
+﻿<nav class="navbar navbar-expand-lg rd-nav py-2" aria-label="Participant navigation">
+    <div class="container">
+        <partial name="_Brand" />
+        <span class="rd-role-chip rd-role-chip--participant d-none d-sm-inline">Athlete zone</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#rdNav"
+                aria-controls="rdNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="rdNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Participant", "Events")" asp-area="Participant" asp-controller="Events" asp-action="Index">
+                        <i class="bi bi-search me-1"></i>Find events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Participant", "Enrolments")" asp-area="Participant" asp-controller="Enrolments" asp-action="Index">
+                        <i class="bi bi-ticket-perforated-fill me-1"></i>My entries
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("Participant", "Results")" asp-area="Participant" asp-controller="Results" asp-action="Index">
+                        <i class="bi bi-trophy-fill me-1"></i>My results
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @Html.ActiveClass("", "Profile")" asp-area="" asp-controller="Profile" asp-action="Index">
+                        <i class="bi bi-person-badge me-1"></i>Profile
+                    </a>
+                </li>
+                <partial name="_UserMenu" />
+            </ul>
+        </div>
+    </div>
+</nav>

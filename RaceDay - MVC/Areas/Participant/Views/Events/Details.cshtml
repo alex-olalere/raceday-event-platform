@@ -1,0 +1,119 @@
+﻿@model EventDetailsViewModel
+@{
+    var ev = Model.Event;
+    ViewData["Title"] = ev.Name;
+    ViewData["Eyebrow"] = $"{ev.EventType} · {UiHelpers.Distance(ev.Distance)}";
+    ViewData["Subtitle"] = $"{UiHelpers.LongDate(ev.EventDate)} at {UiHelpers.Time(ev.EventDate)} - {ev.LocationName}";
+    var banner = UiHelpers.ImageUrl(ev.ImageUrl);
+}
+
+@section PageActions {
+    <a class="btn btn-lime" asp-action="Index"><i class="bi bi-arrow-left me-1"></i> All events</a>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="rd-detail-banner mb-4">
+            @if (banner != null)
+            {
+                <img src="@banner" alt="@ev.Name event banner" data-fallback="/img/banner-placeholder.svg" />
+            }
+        </div>
+
+        <div class="rd-card mb-4">
+            <div class="rd-card-header"><h2>About the event</h2></div>
+            <div class="rd-card-body">
+                @if (string.IsNullOrWhiteSpace(ev.Description))
+                {
+                    <p class="text-muted mb-0">The organiser hasn't added a description yet.</p>
+                }
+                else
+                {
+                    <p class="mb-0" style="white-space: pre-line;">@ev.Description</p>
+                }
+            </div>
+        </div>
+
+        <div class="rd-card">
+            <div class="rd-card-header">
+                <h2>Available categories</h2>
+                <span class="rd-chip">@Model.Categories.Count</span>
+            </div>
+            <div class="rd-card-body">
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">Entries open once the organiser adds categories.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var c in Model.Categories)
+                        {
+                            <span class="rd-chip"><i class="bi @(c.CategoryType == "Age" ? "bi-person-badge" : "bi-signpost-split-fill")"></i> @c.CategoryName <span class="text-muted">(@c.CategoryType)</span></span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="rd-card mb-4">
+            <div class="rd-card-body">
+                <ul class="rd-fact-list">
+                    <li><i class="bi bi-calendar-event"></i><div><span class="rd-fact-label">Date</span>@UiHelpers.LongDate(ev.EventDate)</div></li>
+                    <li><i class="bi bi-clock-history"></i><div><span class="rd-fact-label">Start time</span>@UiHelpers.Time(ev.EventDate)</div></li>
+                    <li><i class="bi bi-geo-alt-fill"></i><div><span class="rd-fact-label">Location</span>@ev.LocationName@(string.IsNullOrEmpty(ev.Province) ? "" : ", " + ev.Province)</div></li>
+                    <li><i class="bi @UiHelpers.EventTypeIcon(ev.EventType)"></i><div><span class="rd-fact-label">Type &amp; distance</span>@ev.EventType &middot; @UiHelpers.Distance(ev.Distance)</div></li>
+                    <li><i class="bi bi-person-badge"></i><div><span class="rd-fact-label">Organiser</span>@ev.OrganiserName</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="rd-card" id="enter">
+            <div class="rd-card-header"><h3>Your entry</h3></div>
+            <div class="rd-card-body">
+                @if (Model.MyEnrolment != null)
+                {
+                    <p class="mb-2">You're entered in <strong>@Model.MyEnrolment.CategoryName</strong>.</p>
+                    <partial name="_StatusBadge" model="Model.MyEnrolment.Status" />
+                    <div class="mt-3">
+                        <a class="btn btn-sm btn-outline-light-subtle" asp-controller="Enrolments" asp-action="Index">View my entries</a>
+                    </div>
+                }
+                else if (ev.HasConcluded)
+                {
+                    <p class="text-muted mb-0"><i class="bi bi-flag-fill text-danger me-1"></i> This event has finished. Entries are closed.</p>
+                }
+                else if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">Entries aren't open yet - check back soon.</p>
+                }
+                else
+                {
+                    <form asp-action="Enrol" asp-route-id="@ev.EventId" method="post" data-once>
+                        <div asp-validation-summary="All" class="alert alert-danger rd-alert" role="alert"></div>
+                        <p class="form-label mb-2">Choose your category</p>
+                        <div class="d-grid gap-2 mb-3">
+                            @foreach (var c in Model.Categories)
+                            {
+                                <div class="rd-choice">
+                                    <input type="radio" name="categoryId" id="cat-@c.CategoryId" value="@c.CategoryId" required />
+                                    <label for="cat-@c.CategoryId">
+                                        <span class="rd-choice-title">@c.CategoryName</span>
+                                        <span class="d-block small text-muted">@c.CategoryType category</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-ticket-perforated-fill me-1"></i> Enter now
+                        </button>
+                        <p class="small text-muted mt-2 mb-0">Your entry is recorded immediately.</p>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

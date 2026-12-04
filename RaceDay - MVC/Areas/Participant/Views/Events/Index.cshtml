@@ -1,0 +1,86 @@
+﻿@model ParticipantEventsViewModel
+@{
+    ViewData["Title"] = "Upcoming events";
+    ViewData["Eyebrow"] = "Athlete zone";
+    ViewData["Subtitle"] = "Find your next run, walk or ride. Filter by type, location and date, then enter in seconds.";
+    var f = Model.Filter;
+}
+
+<form method="get" asp-action="Index" class="rd-filter-bar mb-4" role="search" novalidate>
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4">
+            <label for="Search" class="form-label">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input id="Search" name="Search" value="@f.Search" class="form-control" placeholder="Event name, venue..." maxlength="100" />
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label class="form-label" for="Type">Type</label>
+            <select id="Type" name="Type" class="form-select">
+                <option value="">All types</option>
+                @foreach (var type in RaceDayValues.EventTypes)
+                {
+                    <option value="@type" selected="@(type == f.Type)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label class="form-label" for="LocationId">Location</label>
+            <select id="LocationId" name="LocationId" class="form-select">
+                <option value="">Anywhere</option>
+                @foreach (var location in Model.Locations)
+                {
+                    <option value="@location.LocationId" selected="@(location.LocationId == f.LocationId)">@location.LocationName</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="From">From</label>
+            <input id="From" name="From" type="date" class="form-control" value="@(f.From?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="To">To</label>
+            <input id="To" name="To" type="date" class="form-control" value="@(f.To?.ToString("yyyy-MM-dd"))" />
+        </div>
+    </div>
+    @Html.ValidationMessage("To", new { @class = "field-validation-error" })
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <span class="small text-muted">
+            <strong class="text-dark">@Model.Events.Count</strong> upcoming @(Model.Events.Count == 1 ? "event" : "events")@(f.HasFilters ? " match your filters" : "")
+        </span>
+        <div class="d-flex gap-2">
+            @if (f.HasFilters)
+            {
+                <a class="btn btn-outline-light-subtle" asp-action="Index">Clear filters</a>
+            }
+            <button type="submit" class="btn btn-dark"><i class="bi bi-funnel me-1"></i> Apply filters</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Events.Count == 0)
+{
+    <div class="rd-card">
+        <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                 {
+                     Icon = "bi-calendar-event",
+                     Title = f.HasFilters ? "No events match" : "No upcoming events yet",
+                     Message = f.HasFilters ? "Try widening your search or clearing the filters." : "Check back soon - organisers are lining up new races.",
+                     ActionText = f.HasFilters ? "Clear filters" : null,
+                     ActionUrl = f.HasFilters ? Url.Action("Index") : null
+                 })" />
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var ev in Model.Events)
+        {
+            Model.MyStatuses.TryGetValue(ev.EventId, out var myStatus);
+            <div class="col-md-6 col-xl-4">
+                <partial name="_EventCard" model="(ev, myStatus)" />
+            </div>
+        }
+    </div>
+}

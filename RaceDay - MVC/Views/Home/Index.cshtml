@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "Find it. Enter it. Finish it.";
+    ViewData["HideHero"] = true;
+}
+
+@section Hero {
+    <section class="rd-hero rd-landing-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="rd-eyebrow">Runs &middot; Walks &middot; Rides</div>
+                    <h1>Every finish line<br /><span>starts here.</span></h1>
+                    <p class="lead mt-3">
+                        RaceDay brings organisers and athletes together. Discover upcoming events,
+                        enter your category in seconds and track every result you earn.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">
+                            <i class="bi bi-person-plus-fill me-1"></i> Create free account
+                        </a>
+                        <a class="btn btn-lime btn-lg" asp-controller="Account" asp-action="Login">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Log in
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="row g-4 mt-1">
+    <div class="col-md-4">
+        <div class="rd-card rd-feature">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <h3>Find your next race</h3>
+            <p class="text-muted mb-0">Filter upcoming runs, walks and cycle events by type, location and date.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rd-card rd-feature">
+            <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
+            <h3>Enter in seconds</h3>
+            <p class="text-muted mb-0">Pick your age or distance category and your entry is confirmed immediately.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="rd-card rd-feature">
+            <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+            <h3>Track every result</h3>
+            <p class="text-muted mb-0">See your finish times and positions across every event you've completed.</p>
+        </div>
+    </div>
+</div>
+
+<div class="rd-card mt-4">
+    <div class="rd-card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <div class="rd-eyebrow">For organizers</div>
+            <h2 class="h3 text-uppercase fst-italic mb-1">Run the event, we'll handle the admin</h2>
+            <p class="text-muted mb-0">Create events with banners, add categories, manage entries and publish results from one dashboard.</p>
+        </div>
+        <a class="btn btn-dark" asp-controller="Account" asp-action="Register">Start organising</a>
+    </div>
+</div>
